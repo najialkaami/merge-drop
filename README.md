@@ -12,6 +12,16 @@
 | 4. Capybara | Baby ← Leafy ← Flower ← Yuzu ← Duck ← Bow ← Cool ← King Capy |
 | 5. Planets | Stardust ← Asteroid ← Moon ← Mars ← Earth ← Neptune ← Saturn ← Sun |
 
+## الجديد في الإصدار 2
+
+- العناصر أكبر 1.6 مرة.
+- عنصر سري تاسع في كل ثيم: Rainbow Diamond، Dream Castle Cake، Unicorn، Golden Capy، Galaxy.
+- حمّى (FEVER): الدمج المتتالي يملأ العدّاد، ثم 8 ثوانٍ بنقاط مضاعفة.
+- فرصة إنقاذ: عدّ تنازلي 5 ثوانٍ قبل الخسارة.
+- قوى خاصة (هزّة، تبديل، قنبلة، تراجع) تُشترى بالعملات.
+- 5 أوضاع Endless: Classic، Rising Floor، Wheel، Balance، Planet.
+- تحدٍّ يومي مع سلسلة أيام، و3 مهام يومية، وألبوم لكل ثيم.
+
 ## الأوضاع
 
 - **Levels:** خمسون مرحلة، ولكل مرحلة هدف: صنع عنصر معيّن، أو الوصول إلى عدد من النقاط، أو اللعب بعدد سقطات محدود، أو ضد الوقت. تحصل على 1 إلى 3 نجوم.
