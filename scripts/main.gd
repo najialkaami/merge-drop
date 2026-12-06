@@ -236,7 +236,7 @@ func show_album() -> void:
 		for t in Themes.MAX_TIER + 1:
 			var ic = make_icon(th, t, 104.0)
 			if not Save.is_seen(id, t):
-				ic.hidden = true
+				ic.secret_hidden = true
 			grid.add_child(ic)
 		box.add_child(grid)
 	add_button(box, "BACK", show_menu)

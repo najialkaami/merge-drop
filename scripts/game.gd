@@ -1086,7 +1086,7 @@ func update_evo() -> void:
 	for i in evo_icons.size():
 		var ic = evo_icons[i]
 		ic.dim = i > highest
-		ic.hidden = i == Themes.MAX_TIER and not Save.is_seen(id, i)
+		ic.secret_hidden = i == Themes.MAX_TIER and not Save.is_seen(id, i)
 		ic.mark = is_goal_mode() and String(level.get("goal", "")) == "tier" and i == int(level["target_tier"])
 
 

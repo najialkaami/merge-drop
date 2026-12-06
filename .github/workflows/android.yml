@@ -40,8 +40,8 @@ jobs:
         run: |
           timeout 900 godot --headless --fixed-fps 60 -- --smoke > smoke.txt 2>&1 || true
           cat smoke.txt
-          if grep -q -E "SCRIPT ERROR|Parse Error|Compile Error" smoke.txt; then echo "::warning::Script errors found"; fi
-          grep -q "SMOKE OK" smoke.txt || echo "::warning::Smoke test did not finish"
+          if grep -q -E "SCRIPT ERROR|Parse Error|Compile Error" smoke.txt; then echo "::error::Script errors found"; exit 1; fi
+          grep -q "SMOKE OK" smoke.txt || { echo "::error::Smoke test did not finish"; exit 1; }
 
       - name: Export APK
         run: |
