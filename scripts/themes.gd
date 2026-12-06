@@ -3,10 +3,10 @@ extends Node
 ## Nothing here uses image files: every gem, sweet, animal, capybara and
 ## planet is drawn with polygons, so the game stays tiny and sharp.
 
-const MAX_TIER := 7
+const MAX_TIER := 8   # tier 8 is the hidden secret item
 
-var radii: Array = [17.0, 23.0, 30.0, 38.0, 47.0, 57.0, 69.0, 83.0]
-var values: Array = [10, 30, 60, 100, 150, 210, 280, 360]
+var radii: Array = [27.0, 36.0, 46.0, 58.0, 72.0, 88.0, 106.0, 126.0, 146.0]
+var values: Array = [10, 30, 60, 100, 150, 210, 280, 360, 500]
 var list: Array = []
 
 var sprinkle_pos: Array = [
@@ -92,6 +92,15 @@ func _init() -> void:
 			]
 		},
 	]
+	var secrets: Array = [
+		{"name": "Rainbow Diamond", "color": Color("ffffff"), "secret": true},
+		{"name": "Dream Castle Cake", "color": Color("ffc8f0"), "secret": true},
+		{"name": "Unicorn", "color": Color("e0c8ff"), "secret": true},
+		{"name": "Golden Capy", "color": Color("ffd23a"), "secret": true},
+		{"name": "Galaxy", "color": Color("b388ff"), "secret": true},
+	]
+	for i in list.size():
+		list[i]["tiers"].append(secrets[i])
 
 
 func _ready() -> void:
@@ -217,10 +226,13 @@ func draw_item(ci: CanvasItem, th: Dictionary, tier: int, kind: String, r: float
 		"rainbow":
 			draw_rainbow(ci, r, t)
 			return
+	if tier_data(th, tier).has("secret"):
+		draw_secret(ci, th, r, t)
+		return
 	var id := String(th["id"])
 	if textures.has(id):
 		var arr: Array = textures[id]
-		var tx = arr[clampi(tier, 0, MAX_TIER)]
+		var tx = arr[tier] if tier >= 0 and tier < arr.size() else null
 		if tx != null:
 			draw_tex_item(ci, th, tier, tx, r, t)
 			return
@@ -264,7 +276,7 @@ func draw_tex_item(ci: CanvasItem, th: Dictionary, tier: int, tex: Texture2D, r:
 	ci.draw_texture_rect(glow_tex, Rect2(-gr, -gr, gr * 2.0, gr * 2.0), false, gc)
 	var sc := 1.04
 	if img_scale.has(id):
-		sc = float(img_scale[id][clampi(tier, 0, MAX_TIER)])
+		sc = float(img_scale[id][clampi(tier, 0, 7)])
 	var s := r * sc
 	ci.draw_texture_rect(tex, Rect2(-s, -s, s * 2.0, s * 2.0), false)
 	if gem:
@@ -274,6 +286,19 @@ func draw_tex_item(ci: CanvasItem, th: Dictionary, tier: int, tex: Texture2D, r:
 		glint(ci, Vector2(0.05, 0.42) * r, r * 0.22, pow(maxf(0.0, sin(t * 2.6 + ph + 4.1)), 8.0))
 	else:
 		glint(ci, Vector2(-0.4, -0.42) * r, r * 0.25, pow(maxf(0.0, sin(t * 1.3 + float(tier))), 10.0) * 0.8)
+
+
+func draw_secret(ci: CanvasItem, th: Dictionary, r: float, t: float) -> void:
+	var hue := fmod(t * 0.15, 1.0)
+	glow(ci, r, Color.from_hsv(hue, 0.6, 1.0), 2.2)
+	ci.draw_texture_rect(glow_tex, Rect2(-r * 2.3, -r * 2.3, r * 4.6, r * 4.6), false, Color.from_hsv(hue, 0.4, 1.0, 0.55))
+	for i in 24:
+		var a0 := t * 0.8 + TAU * float(i) / 24.0
+		ci.draw_arc(Vector2.ZERO, r * 0.96, a0, a0 + TAU / 24.0, 4, Color.from_hsv(float(i) / 24.0, 0.8, 1.0), r * 0.09, true)
+	draw_item(ci, th, 7, "normal", r * 0.76, t)
+	for i in 6:
+		var a := t * 1.2 + TAU * float(i) / 6.0
+		glint(ci, Vector2(cos(a), sin(a)) * r * 0.9, r * 0.17, 0.6 + 0.4 * sin(t * 4.0 + float(i)))
 
 
 # ---------------------------------------------------------------- gems

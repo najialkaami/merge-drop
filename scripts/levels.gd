@@ -57,6 +57,34 @@ func get_level(w: int, i: int) -> Dictionary:
 		9:
 			L["shape"] = "flask" if w % 2 == 0 else "bowl"
 			L["target_tier"] = 7
-			L["pegs"] = w >= 2
 			L["specials"] = {"stone": 0.05 + stone, "bomb": 0.04, "rainbow": 0.04}
+	return L
+
+
+## A new challenge every day, the same for everyone on that date.
+func daily_level(date: String) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(date + "daily")
+	var shapes: Array = ["jar", "bowl", "funnel", "box", "flask", "hourglass"]
+	var L := {
+		"world": rng.randi() % WORLDS, "index": -1, "daily": true,
+		"shape": shapes[rng.randi() % shapes.size()], "goal": "tier",
+		"target_tier": 6, "target_count": 1, "target_score": 0,
+		"drops": 0, "time": 0.0, "pegs": false, "rotor": false,
+		"specials": {"stone": rng.randf_range(0.02, 0.06), "bomb": 0.03, "rainbow": 0.03},
+	}
+	match rng.randi() % 4:
+		0:
+			L["target_tier"] = 7
+		1:
+			L["goal"] = "score"
+			L["target_score"] = 6000 + 500 * (rng.randi() % 10)
+			L["time"] = 150.0
+		2:
+			L["target_tier"] = 6
+			L["drops"] = 60
+		3:
+			L["target_tier"] = 5
+			L["target_count"] = 3
+			L["rotor"] = rng.randf() < 0.5
 	return L

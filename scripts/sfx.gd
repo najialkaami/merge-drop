@@ -8,6 +8,9 @@ var drop_s: AudioStreamWAV
 var boom_s: AudioStreamWAV
 var win_s: AudioStreamWAV
 var lose_s: AudioStreamWAV
+var fever_s: AudioStreamWAV
+var coin_s: AudioStreamWAV
+var tick_s: AudioStreamWAV
 var idx := 0
 
 
@@ -24,6 +27,9 @@ func _ready() -> void:
 	boom_s = make_noise(0.6)
 	win_s = make_seq([523.25, 659.25, 783.99, 1046.5], 0.13)
 	lose_s = make_seq([392.0, 329.63, 261.63], 0.2)
+	fever_s = make_seq([523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98], 0.07)
+	coin_s = make_seq([1318.5, 1975.5], 0.06)
+	tick_s = make_tone([880.0], 0.08, 25.0, 0.3)
 
 
 func make_wav(buf: PackedFloat32Array) -> AudioStreamWAV:
@@ -50,6 +56,15 @@ func tone_buf(freqs: Array, dur: float, decay: float, vol: float) -> PackedFloat
 		for j in freqs.size():
 			s += sin(TAU * float(freqs[j]) * t) / float(j + 1)
 		buf[i] = s * env * vol
+	var d1 := int(0.075 * RATE)
+	var d2 := int(0.16 * RATE)
+	for i in range(n - 1, -1, -1):
+		var e := 0.0
+		if i >= d1:
+			e += buf[i - d1] * 0.3
+		if i >= d2:
+			e += buf[i - d2] * 0.15
+		buf[i] += e
 	return buf
 
 
@@ -103,3 +118,15 @@ func win() -> void:
 
 func lose() -> void:
 	play(lose_s)
+
+
+func fever() -> void:
+	play(fever_s)
+
+
+func coin() -> void:
+	play(coin_s, 1.0, -3.0)
+
+
+func tick() -> void:
+	play(tick_s)
