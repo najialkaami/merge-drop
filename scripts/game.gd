@@ -85,6 +85,7 @@ func _ready() -> void:
 	var bg = BgScript.new()
 	bg.top = theme_d["bg_top"]
 	bg.bottom = theme_d["bg_bottom"]
+	bg.tint = theme_d["glass"]
 	add_child(bg)
 	build_container()
 	items_node = Node2D.new()
@@ -817,6 +818,13 @@ func _draw() -> void:
 	g2.a = 0.16
 	draw_polyline(outline, g2, 8.0, true)
 	draw_polyline(outline, gc, 3.0, true)
+	var hl := PackedVector2Array()
+	for i in outline.size():
+		var q := outline[i]
+		if q.x < cx - wall_w * 0.2 and q.y > top_y + 40.0:
+			hl.append(q + (Vector2(cx, q.y) - q).normalized() * 9.0)
+	if hl.size() > 1:
+		draw_polyline(hl, Color(1, 1, 1, 0.14), 5.0, true)
 	if mode != "zen":
 		var dc := Color(1.0, 0.3, 0.4, 0.25 + (0.6 * absf(sin(t_anim * 8.0)) if danger_t > 0.0 else 0.0))
 		draw_dashed_line(Vector2(open_l, danger_y), Vector2(open_r, danger_y), dc, 2.0, 12.0)

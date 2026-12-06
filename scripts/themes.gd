@@ -14,6 +14,9 @@ var sprinkle_pos: Array = [
 	Vector2(0.3, -0.12), Vector2(-0.62, -0.12), Vector2(-0.3, -0.7), Vector2(0.62, -0.15)]
 var sprinkle_col: Array = [Color("ff4d6d"), Color("ffd23a"), Color("4dd6ff"), Color("7cf77c"), Color("ffffff"), Color("b388ff")]
 var stone_shape: Array = [1.0, 0.86, 0.97, 0.82, 0.95, 0.88, 1.0, 0.84, 0.93]
+var textures: Dictionary = {}     # theme id -> Array of 8 Texture2D (or null)
+var glow_tex: Texture2D
+var img_scale: Dictionary = {"gems": [1.08, 0.8, 0.88, 1.06, 1.02, 1.02, 1.02, 1.08]}
 
 
 func _init() -> void:
@@ -89,6 +92,39 @@ func _init() -> void:
 			]
 		},
 	]
+
+
+func _ready() -> void:
+	glow_tex = make_glow()
+	for th in list:
+		var id := String(th["id"])
+		var arr: Array = []
+		var found := false
+		for t in 8:
+			var p := "res://assets/%s/%d.png" % [id, t]
+			if ResourceLoader.exists(p):
+				arr.append(load(p))
+				found = true
+			else:
+				arr.append(null)
+		if found:
+			textures[id] = arr
+
+
+func make_glow() -> Texture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1.0))
+	g.set_color(1, Color(1, 1, 1, 0.0))
+	g.add_point(0.3, Color(1, 1, 1, 0.45))
+	g.add_point(0.65, Color(1, 1, 1, 0.1))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 128
+	gt.height = 128
+	return gt
 
 
 func tier_data(th: Dictionary, tier: int) -> Dictionary:
@@ -181,6 +217,13 @@ func draw_item(ci: CanvasItem, th: Dictionary, tier: int, kind: String, r: float
 		"rainbow":
 			draw_rainbow(ci, r, t)
 			return
+	var id := String(th["id"])
+	if textures.has(id):
+		var arr: Array = textures[id]
+		var tx = arr[clampi(tier, 0, MAX_TIER)]
+		if tx != null:
+			draw_tex_item(ci, th, tier, tx, r, t)
+			return
 	var td := tier_data(th, tier)
 	match String(th["style"]):
 		"gem":
@@ -193,6 +236,44 @@ func draw_item(ci: CanvasItem, th: Dictionary, tier: int, kind: String, r: float
 			draw_capy(ci, td, r)
 		"planet":
 			draw_planet(ci, td, r, t)
+
+
+# ---------------------------------------------------------------- image items
+
+func glint(ci: CanvasItem, p: Vector2, size: float, b: float) -> void:
+	if b <= 0.02:
+		return
+	var c := Color(1, 1, 1, b)
+	ci.draw_line(p - Vector2(size, 0), p + Vector2(size, 0), c, maxf(1.5, size * 0.12), true)
+	ci.draw_line(p - Vector2(0, size), p + Vector2(0, size), c, maxf(1.5, size * 0.12), true)
+	var d := size * 0.45
+	ci.draw_line(p - Vector2(d, d), p + Vector2(d, d), Color(1, 1, 1, b * 0.6), 1.2, true)
+	ci.draw_line(p - Vector2(d, -d), p + Vector2(d, -d), Color(1, 1, 1, b * 0.6), 1.2, true)
+	ci.draw_circle(p, size * 0.16, c)
+
+
+func draw_tex_item(ci: CanvasItem, th: Dictionary, tier: int, tex: Texture2D, r: float, t: float) -> void:
+	var td := tier_data(th, tier)
+	var col: Color = td["color"]
+	var id := String(th["id"])
+	var gem := String(th["style"]) == "gem"
+	var pulse := 0.85 + 0.15 * sin(t * 2.0 + float(tier))
+	var gc := col
+	gc.a = (0.6 if gem else 0.3) * pulse
+	var gr := r * (2.0 if gem else 1.55)
+	ci.draw_texture_rect(glow_tex, Rect2(-gr, -gr, gr * 2.0, gr * 2.0), false, gc)
+	var sc := 1.04
+	if img_scale.has(id):
+		sc = float(img_scale[id][clampi(tier, 0, MAX_TIER)])
+	var s := r * sc
+	ci.draw_texture_rect(tex, Rect2(-s, -s, s * 2.0, s * 2.0), false)
+	if gem:
+		var ph := float(tier) * 1.37
+		glint(ci, Vector2(0.38, -0.36) * r, r * 0.42, pow(maxf(0.0, sin(t * 1.9 + ph)), 6.0))
+		glint(ci, Vector2(-0.32, 0.22) * r, r * 0.3, pow(maxf(0.0, sin(t * 1.5 + ph + 2.4)), 6.0))
+		glint(ci, Vector2(0.05, 0.42) * r, r * 0.22, pow(maxf(0.0, sin(t * 2.6 + ph + 4.1)), 8.0))
+	else:
+		glint(ci, Vector2(-0.4, -0.42) * r, r * 0.25, pow(maxf(0.0, sin(t * 1.3 + float(tier))), 10.0) * 0.8)
 
 
 # ---------------------------------------------------------------- gems
