@@ -25,6 +25,8 @@ func _ready() -> void:
 	layer.layer = 5
 	add_child(layer)
 	show_menu()
+	if "--smoke" in OS.get_cmdline_user_args():
+		run_smoke()
 
 
 func _notification(what: int) -> void:
@@ -284,3 +286,71 @@ func on_game_action(action: String) -> void:
 				show_levels(int(last_cfg["level"]["world"]))
 			else:
 				show_theme_pick(m)
+
+
+# ---------------------------------------------------------------- automated test (CI only)
+
+func wait(sec: float) -> void:
+	await get_tree().create_timer(sec).timeout
+
+
+func drop_many(n: int, kinds: Array = []) -> void:
+	for i in n:
+		if game == null or game.state != "play":
+			return
+		if i < kinds.size():
+			game.cur = {"tier": 0, "kind": kinds[i]}
+		game.aim_x = randf_range(0.0, 720.0)
+		game.cooldown = 0.0
+		game.try_drop()
+		await wait(0.15)
+
+
+func run_smoke() -> void:
+	print("SMOKE start")
+	show_worlds()
+	await wait(0.3)
+	show_levels(0)
+	await wait(0.3)
+	show_theme_pick("endless")
+	await wait(0.3)
+	for th in Themes.list.size():
+		print("SMOKE endless theme ", th)
+		start_game({"mode": "endless", "theme": th})
+		await wait(0.3)
+		await drop_many(70, ["bomb", "rainbow", "stone", "normal", "rainbow"])
+		await wait(2.0)
+		print("SMOKE score ", game.score, " highest ", game.highest)
+	for w in Levels.WORLDS:
+		for i in Levels.PER_WORLD:
+			start_level(w, i)
+			await wait(0.2)
+			await drop_many(6)
+	start_level(0, 0)
+	await wait(0.3)
+	game.toggle_pause()
+	await wait(0.3)
+	game.resume()
+	game.win()
+	await wait(1.5)
+	on_game_action("next")
+	await wait(0.3)
+	game.lose("test")
+	await wait(1.2)
+	on_game_action("retry")
+	await wait(0.3)
+	start_game({"mode": "endless", "theme": 2})
+	await wait(0.2)
+	game.game_over()
+	await wait(1.2)
+	on_game_action("menu")
+	for th in Themes.list.size():
+		print("SMOKE zen theme ", th)
+		start_game({"mode": "zen", "theme": th})
+		await wait(6.0)
+	on_game_action("menu")
+	await wait(0.3)
+	show_menu()
+	await wait(0.3)
+	print("SMOKE OK")
+	get_tree().quit()
