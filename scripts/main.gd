@@ -307,7 +307,7 @@ func drop_many(n: int, kinds: Array = []) -> void:
 
 
 func run_smoke() -> void:
-	print("SMOKE start")
+	print("SMOKE start textures=", Themes.textures.keys())
 	show_worlds()
 	await wait(0.3)
 	show_levels(0)
